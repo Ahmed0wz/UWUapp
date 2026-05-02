@@ -1,0 +1,12 @@
+{
+  "appId": "com.ahmed.uwucalendar",
+  "appName": "UWU Calendar",
+  "webDir": "www",
+  "plugins": {
+    "StatusBar": {
+      "overlaysWebView": true,
+      "style": "DARK",
+      "backgroundColor": "#0d0d0d"
+    }
+  }
+}

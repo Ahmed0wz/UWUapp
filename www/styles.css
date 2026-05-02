@@ -1,0 +1,1606 @@
+/* ============================================
+   CALENDAR - STYLES.CSS (FIXED)
+   ============================================ */
+
+/* CSS Custom Properties (Variables) */
+:root {
+    /* Light Theme Colors */
+    --bg-primary: #ffffff;
+    --bg-secondary: #fafafa;
+    --bg-tertiary: #f3f4f6;
+    /* Panel colors — semi-transparent so background image shows through */
+    --bg-panel:           rgba(255, 255, 255, 0.91);
+    --bg-panel-secondary: rgba(250, 250, 250, 0.91);
+    --bg-panel-tertiary:  rgba(243, 244, 246, 0.88);
+    --text-primary: #111827;
+    --text-secondary: #6b7280;
+    --border-color: #e5e5e5;
+    --border-color-subtle: #f0f0f0;
+    --hover-bg: #f5f5f5;
+    --active-bg: #e5e7eb;
+    
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+    --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-base: 200ms ease;
+    --transition-slow: 300ms ease;
+}
+
+/* Dark Theme Colors */
+.dark {
+    --bg-primary: #0f0f0f;
+    --bg-secondary: #1a1a1a;
+    --bg-tertiary: #262626;
+    --bg-panel:           rgba(15, 15, 15, 0.91);
+    --bg-panel-secondary: rgba(26, 26, 26, 0.91);
+    --bg-panel-tertiary:  rgba(38, 38, 38, 0.88);
+    --text-primary: #e5e5e5;
+    --text-secondary: #a3a3a3;
+    --border-color: #2a2a2a;
+    --border-color-subtle: #333333;
+    --hover-bg: #262626;
+    --active-bg: #333333;
+}
+
+/* ============================================
+   BASE STYLES
+   ============================================ */
+
+* {
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+/* ============================================
+   THEME UTILITY CLASSES
+   ============================================ */
+
+.theme-bg {
+    background-color: var(--bg-primary);
+}
+
+.theme-bg-secondary {
+    background-color: var(--bg-secondary);
+}
+
+.theme-bg-tertiary {
+    background-color: var(--bg-tertiary);
+}
+
+/* Semi-transparent panel backgrounds — let background image show through */
+.theme-bg-panel {
+    background-color: var(--bg-panel);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.theme-bg-panel-secondary {
+    background-color: var(--bg-panel-secondary);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+.theme-text {
+    color: var(--text-primary);
+}
+
+.theme-text-secondary {
+    color: var(--text-secondary);
+}
+
+.theme-border {
+    border-color: var(--border-color);
+}
+
+/* ============================================
+   BACKGROUND IMAGE LAYER - FIXED
+   ============================================ */
+
+.background-layer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    opacity: 0;
+    transition: opacity var(--transition-slow);
+}
+
+.background-layer.active {
+    opacity: 1;
+}
+
+/* ============================================
+   WEEK VIEW GRID
+   ============================================ */
+
+.week-grid {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    grid-template-rows: auto 1fr;
+    height: 100%;
+}
+
+.week-header {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-primary);
+}
+
+.week-body {
+    display: grid;
+    grid-template-columns: 60px repeat(7, 1fr);
+    overflow-y: auto;
+    position: relative;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-color) transparent;
+}
+
+.week-body::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+.week-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.week-body::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+}
+
+/* ============================================
+   DAY COLUMNS & TIME SLOTS
+   ============================================ */
+
+.day-column {
+    border-right: 1px solid var(--border-color);
+    min-height: 100%;
+    position: relative;
+}
+
+.day-column:last-child {
+    border-right: none;
+}
+
+.hour-row {
+    height: 60px;
+    border-bottom: 1px solid var(--border-color-subtle);
+    position: relative;
+    transition: background-color var(--transition-fast);
+}
+
+.hour-row:hover {
+    background-color: var(--hover-bg);
+}
+
+.hour-row:last-child {
+    border-bottom: none;
+}
+
+/* ============================================
+   EVENT CARDS - FIXED SOLID COLORS
+   ============================================ */
+
+.event-card {
+    position: absolute;
+    left: 4px;
+    right: 4px;
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-size: 12px;
+    cursor: pointer;
+    overflow: hidden;
+    border-left: 3px solid;
+    transition: all var(--transition-base);
+    box-shadow: var(--shadow-sm);
+    z-index: 10;
+}
+
+.event-card:hover {
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+    z-index: 20;
+}
+
+.event-card:active {
+    transform: translateY(0);
+}
+
+.event-card.dragging {
+    opacity: 0.5;
+    cursor: grabbing;
+}
+
+/* All-day event specific */
+.event-card.all-day {
+    position: relative;
+    left: 0;
+    right: 0;
+    margin-bottom: 2px;
+    height: auto;
+    min-height: 22px;
+    border-radius: 4px;
+    font-size: 11px;
+    padding: 2px 6px;
+}
+
+/* ============================================
+   EVENT COLOR VARIANTS - SOLID COLORS
+   ============================================ */
+
+/* Blue (Personal) */
+.event-card.blue {
+    background-color: #dbeafe;
+    border-left-color: #3b82f6;
+    color: #1e40af;
+}
+
+.dark .event-card.blue {
+    background-color: #1e3a8a;
+    color: #93c5fd;
+    border-left-color: #60a5fa;
+}
+
+/* Purple (Work) */
+.event-card.purple {
+    background-color: #f3e8ff;
+    border-left-color: #8b5cf6;
+    color: #6b21a8;
+}
+
+.dark .event-card.purple {
+    background-color: #581c87;
+    color: #d8b4fe;
+    border-left-color: #a78bfa;
+}
+
+/* Green (Birthdays) */
+.event-card.green {
+    background-color: #d1fae5;
+    border-left-color: #10b981;
+    color: #065f46;
+}
+
+.dark .event-card.green {
+    background-color: #064e3b;
+    color: #6ee7b7;
+    border-left-color: #34d399;
+}
+
+/* Orange (Reminders) */
+.event-card.orange {
+    background-color: #ffedd5;
+    border-left-color: #f59e0b;
+    color: #92400e;
+}
+
+.dark .event-card.orange {
+    background-color: #78350f;
+    color: #fcd34d;
+    border-left-color: #fbbf24;
+}
+
+/* Red */
+.event-card.red {
+    background-color: #fee2e2;
+    border-left-color: #ef4444;
+    color: #991b1b;
+}
+
+.dark .event-card.red {
+    background-color: #7f1d1d;
+    color: #fca5a5;
+    border-left-color: #f87171;
+}
+
+/* Pink */
+.event-card.pink {
+    background-color: #fce7f3;
+    border-left-color: #ec4899;
+    color: #9d174d;
+}
+
+.dark .event-card.pink {
+    background-color: #831843;
+    color: #f9a8d4;
+    border-left-color: #f472b6;
+}
+
+/* Yellow */
+.event-card.yellow {
+    background-color: #fef9c3;
+    border-left-color: #eab308;
+    color: #854d0e;
+}
+
+.dark .event-card.yellow {
+    background-color: #713f12;
+    color: #fde047;
+    border-left-color: #facc15;
+}
+
+/* Teal */
+.event-card.teal {
+    background-color: #ccfbf1;
+    border-left-color: #14b8a6;
+    color: #115e59;
+}
+
+.dark .event-card.teal {
+    background-color: #134e4a;
+    color: #5eead4;
+    border-left-color: #2dd4bf;
+}
+
+/* Indigo */
+.event-card.indigo {
+    background-color: #e0e7ff;
+    border-left-color: #6366f1;
+    color: #3730a3;
+}
+
+.dark .event-card.indigo {
+    background-color: #312e81;
+    color: #a5b4fc;
+    border-left-color: #818cf8;
+}
+
+/* Cyan */
+.event-card.cyan {
+    background-color: #cffafe;
+    border-left-color: #06b6d4;
+    color: #155e75;
+}
+
+.dark .event-card.cyan {
+    background-color: #164e63;
+    color: #67e8f9;
+    border-left-color: #22d3ee;
+}
+
+/* Lime */
+.event-card.lime {
+    background-color: #ecfccb;
+    border-left-color: #84cc16;
+    color: #3f6212;
+}
+
+.dark .event-card.lime {
+    background-color: #365314;
+    color: #bef264;
+    border-left-color: #a3e635;
+}
+
+/* Gray */
+.event-card.gray {
+    background-color: #f3f4f6;
+    border-left-color: #6b7280;
+    color: #374151;
+}
+
+.dark .event-card.gray {
+    background-color: #1f2937;
+    color: #d1d5db;
+    border-left-color: #9ca3af;
+}
+
+/* ============================================
+   RESIZE HANDLE
+   ============================================ */
+
+.resize-handle {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 6px;
+    cursor: ns-resize;
+    background: transparent;
+    transition: background-color var(--transition-fast);
+}
+
+.resize-handle:hover {
+    background-color: rgba(255, 255, 255, 0.3);
+}
+
+.resize-handle::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 2px;
+    background-color: currentColor;
+    opacity: 0.5;
+    border-radius: 1px;
+}
+
+/* ============================================
+   CURRENT TIME INDICATOR
+   ============================================ */
+
+.current-time-line {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background: #ef4444;
+    z-index: 30;
+    pointer-events: none;
+}
+
+/* Notion-style dot: filled circle sitting on the left edge of the day column */
+.current-time-line::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    top: -4px;           /* centre the 9px circle on the 1.5px line: (9-1.5)/2 ≈ 4 */
+    width: 9px;
+    height: 9px;
+    background: #ef4444;
+    border-radius: 50%;
+}
+
+/* ============================================
+   ISLAMIC DATE DISPLAY
+   ============================================ */
+
+.islamic-date {
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-weight: 400;
+    margin-left: 4px;
+    opacity: 0.8;
+}
+
+/* ============================================
+   SIDEBAR COMPONENTS
+   ============================================ */
+
+.sidebar-item {
+    transition: all var(--transition-fast);
+    border-radius: 8px;
+}
+
+.sidebar-item:hover {
+    background-color: var(--hover-bg);
+}
+
+.sidebar-item.active {
+    background-color: var(--active-bg);
+    font-weight: 500;
+}
+
+.color-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 8px;
+    flex-shrink: 0;
+}
+
+/* ============================================
+   MINI CALENDAR
+   ============================================ */
+
+#miniCalendar {
+    user-select: none;
+}
+
+#miniCalendar > div {
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+#miniCalendar > div:hover:not(.bg-blue-600) {
+    background-color: var(--hover-bg);
+}
+
+/* ============================================
+   MODALS - FIXED NO BACKDROP FILTER
+   ============================================ */
+
+.modal-animate {
+    animation: slideIn 0.3s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* FIXED: Modal backdrop - solid color, no blur */
+.modal-backdrop {
+    background-color: rgba(0, 0, 0, 0.6);
+}
+
+/* ============================================
+   FORM ELEMENTS
+   ============================================ */
+
+input[type="text"],
+input[type="date"],
+input[type="time"],
+input[type="number"],
+select,
+textarea {
+    transition: all var(--transition-fast);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+}
+
+/* ============================================
+   OPACITY SLIDER
+   ============================================ */
+
+.opacity-slider {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--bg-tertiary);
+    outline: none;
+    cursor: pointer;
+}
+
+.opacity-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    transition: transform var(--transition-fast);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.opacity-slider::-webkit-slider-thumb:hover {
+    transform: scale(1.1);
+}
+
+.opacity-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #3b82f6;
+    cursor: pointer;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+/* ============================================
+   SCROLLBAR STYLING
+   ============================================ */
+
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: var(--border-color);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: var(--text-secondary);
+}
+
+/* ============================================
+   BUTTON STATES
+   ============================================ */
+
+button {
+    transition: all var(--transition-fast);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* ============================================
+   VIEW SWITCHER
+   ============================================ */
+
+#viewSwitcher button {
+    position: relative;
+    overflow: hidden;
+}
+
+#viewSwitcher button::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity var(--transition-fast);
+}
+
+#viewSwitcher button:hover::before {
+    opacity: 1;
+}
+
+/* ============================================
+   MONTH & YEAR VIEWS
+   ============================================ */
+
+#monthGrid {
+    min-height: 600px;
+}
+
+#monthGrid > div {
+    min-height: 100px;
+    transition: background-color var(--transition-fast);
+}
+
+#yearGrid > div {
+    transition: all var(--transition-base);
+}
+
+#yearGrid > div:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+}
+
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
+
+.truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Glass Effect for Modals - FIXED no blur */
+.glass-effect {
+    background: rgba(255, 255, 255, 0.98);
+}
+
+.dark .glass-effect {
+    background: rgba(26, 26, 26, 0.98);
+}
+
+/* Loading State */
+.loading {
+    pointer-events: none;
+    opacity: 0.7;
+}
+
+.loading::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--border-color);
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ============================================
+   ALL-DAY EVENTS CONTAINER
+   ============================================ */
+
+.all-day-container {
+    position: relative;
+    z-index: 5;
+}
+
+/* ============================================
+   REPEAT BADGE
+   ============================================ */
+
+.repeat-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    opacity: 0.7;
+}
+
+/* ============================================
+   CALENDAR SIDEBAR CONTEXT MENU
+   ============================================ */
+
+.sidebar-item {
+    position: relative;
+}
+
+.sidebar-item .calendar-actions {
+    opacity: 0;
+    transition: opacity 0.15s ease;
+}
+
+.sidebar-item:hover .calendar-actions {
+    opacity: 1;
+}
+
+/* ============================================
+   CUSTOM REPEAT OPTIONS
+   ============================================ */
+
+#customRepeatOptions {
+    animation: slideDown 0.2s ease;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.repeat-day-btn {
+    transition: all 0.15s ease;
+}
+
+.repeat-day-btn:hover {
+    transform: scale(1.1);
+}
+
+/* ============================================
+   CHECKBOX STYLES
+   ============================================ */
+
+#allDayCheckbox, #prayerTimeCheckbox {
+    transition: all 0.15s ease;
+}
+
+#allDayCheckbox svg, #prayerTimeCheckbox svg {
+    stroke-width: 3;
+}
+
+/* ============================================
+   PRAYER TIME SELECTOR
+   ============================================ */
+
+#prayerTimeSelector {
+    animation: slideDown 0.2s ease;
+}
+
+/* ============================================
+   RESPONSIVE DESIGN
+   ============================================ */
+
+/* ============================================
+   RESPONSIVE DESIGN — COMPLETE OVERHAUL
+   ============================================ */
+
+/* ── Tablet (≤1024px) ── */
+@media (max-width: 1024px) {
+    aside {
+        width: 240px;
+    }
+}
+
+/* ── Mobile landscape / small tablet (≤768px) ── */
+@media (max-width: 768px) {
+
+    /* Sidebar slides in from left as overlay */
+    aside {
+        position: fixed;
+        left: -300px;
+        top: 0;
+        bottom: 64px; /* stop above the bottom nav so settings are visible */
+        width: 300px !important;
+        z-index: 70 !important;
+        transition: left 0.3s ease;
+        box-shadow: none;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+    }
+
+    aside.mobile-open {
+        left: 0;
+        box-shadow: 8px 0 32px rgba(0,0,0,0.25);
+    }
+
+    /* Make sidebar actions always visible on mobile */
+    .sidebar-item .calendar-actions {
+        opacity: 1;
+    }
+
+    /* Main fills full width, clip nav animations */
+    main {
+        width: 100% !important;
+        overflow: hidden;
+    }
+
+    /* Body needs padding-bottom for the bottom nav */
+    body {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    /* Views need bottom padding so content isn't hidden behind bottom nav */
+    /* Extra space so bottom nav + browser chrome don't obscure content     */
+    #weekView, #monthView, #yearView, #dayView {
+        padding-bottom: 140px;
+    }
+
+
+    /* Flex sizing: list compresses, footer never shrinks */
+    aside .flex-1 {
+        min-height: 0;
+        overflow-y: auto;
+        flex-shrink: 1;
+    }
+    /* Logo, new-event, and all footer rows stay fixed height */
+    aside > div:not(.flex-1) {
+        flex-shrink: 0;
+    }
+    /* Spacer that lifts the account/settings button above the bottom nav */
+    aside::after {
+        content: '';
+        display: block;
+        height: 80px;
+        flex-shrink: 0;
+    }
+
+    /* Week grid - 3 day view on mobile, set by JS */
+    .week-header,
+    .week-body {
+        grid-template-columns: 44px repeat(3, 1fr);
+    }
+
+    .week-header > div:first-child,
+    .week-body > div:first-child {
+        width: 44px;
+    }
+
+    /* Day sidebar becomes full-width bottom sheet on mobile */
+    #daySidebar:not(.hidden) {
+        position: fixed !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        width: 100% !important;
+        height: 82vh !important;
+        max-height: 82vh !important;
+        overflow: hidden !important;
+        border-left: none !important;
+        border-top: 1px solid var(--border-color);
+        border-radius: 20px 20px 0 0;
+        z-index: 60;
+        box-shadow: 0 -8px 40px rgba(0,0,0,0.22);
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)) !important;
+        display: flex !important;
+        flex-direction: column;
+    }
+
+    /* Drag handle visual at top of sheet */
+    #daySidebar:not(.hidden)::before {
+        content: '';
+        display: block;
+        width: 36px;
+        height: 4px;
+        background: var(--border-color);
+        border-radius: 2px;
+        margin: 10px auto 0;
+        flex-shrink: 0;
+    }
+
+    /* Inner wrapper — flex column, must not overflow */
+    #daySidebar:not(.hidden) > div {
+        flex: 1;
+        min-height: 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* Tab body — the scrollable area inside the sidebar */
+    #daySidebar:not(.hidden) > div > .flex-1 {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    /* Tasks tab inner flex column must also be fully bounded */
+    #daySidebar:not(.hidden) .task-tab-body {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: 100%;
+    }
+
+    #daySidebar:not(.hidden) .task-list-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+    }
+
+    /* Year view 2 columns */
+    #yearGrid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+        padding: 12px !important;
+    }
+
+    /* Month view tighter */
+    #monthView {
+        padding: 6px !important;
+    }
+
+    #monthGrid > div {
+        min-height: 72px !important;
+        padding: 4px !important;
+        font-size: 11px;
+    }
+
+    /* Month cells: date number on its own line, hijri below */
+    #monthGrid .day-number {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.2;
+    }
+
+    #monthGrid .islamic-date {
+        display: block;
+        font-size: 9px;
+        line-height: 1.2;
+        margin-top: 1px;
+    }
+
+    /* Modals full-width */
+    #eventModal > div,
+    #calendarEditModal > div,
+    #backgroundModal > div {
+        margin: 0 8px;
+        max-width: calc(100vw - 16px) !important;
+    }
+}
+
+/* ── Phone portrait (≤480px) ── */
+@media (max-width: 480px) {
+
+    /* Header tighter */
+    header {
+        padding: 8px 12px !important;
+    }
+
+    /* Year view single column */
+    #yearGrid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* Month cells even more compact */
+    #monthGrid > div {
+        min-height: 56px !important;
+        padding: 2px !important;
+        font-size: 10px;
+    }
+
+    /* Week: narrower time labels */
+    .week-header,
+    .week-body {
+        grid-template-columns: 36px repeat(7, 1fr);
+    }
+
+    .week-header > div:first-child,
+    .week-body > div:first-child {
+        width: 36px;
+    }
+
+    .hour-row {
+        height: 50px;
+    }
+
+    .event-card {
+        font-size: 10px;
+        padding: 3px 5px;
+    }
+
+    /* Modal full screen on tiny phones */
+    #eventModal > div {
+        margin: 0 !important;
+        border-radius: 0 !important;
+        max-width: 100vw !important;
+        max-height: 100vh !important;
+        height: 100vh;
+    }
+}
+
+/* ============================================
+   SIDEBAR OVERLAY (mobile backdrop)
+   ============================================ */
+
+.sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    background: transparent; /* no dim — tap-outside-to-close handled by JS */
+    z-index: 65;
+    pointer-events: none;
+}
+
+/* ============================================
+   MOBILE BOTTOM NAVIGATION
+   ============================================ */
+
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    background: var(--bg-panel);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-color);
+    padding: 6px 0 calc(6px + env(safe-area-inset-bottom, 0px));
+    height: calc(60px + env(safe-area-inset-bottom, 0px));
+}
+
+.mobile-nav-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 12px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.15s ease;
+    min-width: 56px;
+}
+
+.mobile-nav-btn:active {
+    transform: scale(0.92);
+    background: var(--bg-tertiary);
+}
+
+.mobile-nav-add {
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+    border: 1px solid var(--border-color);
+}
+
+.dark .mobile-nav-add {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+}
+
+/* ============================================
+   PWA INSTALL BANNER
+   ============================================ */
+
+.pwa-install-banner {
+    position: fixed;
+    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    left: 12px;
+    right: 12px;
+    z-index: 55;
+    background: #111;
+    color: white;
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    flex-direction: column;
+    animation: slideUpBanner 0.3s ease-out;
+}
+
+@keyframes slideUpBanner {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.dark .pwa-install-banner {
+    background: #1a1a1a;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.6);
+}
+
+/* ============================================
+   PRINT STYLES
+   ============================================ */
+
+@media print {
+    .background-layer,
+    aside,
+    header button:not(#currentMonth) {
+        display: none !important;
+    }
+    
+    main {
+        margin-left: 0;
+    }
+    
+    .event-card {
+        break-inside: avoid;
+        box-shadow: none;
+        border: 1px solid #ccc;
+    }
+}
+
+/* ============================================
+   ACCESSIBILITY
+   ============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* High Contrast Mode */
+@media (prefers-contrast: high) {
+    :root {
+        --border-color: #000000;
+        --text-secondary: #000000;
+    }
+    
+    .dark {
+        --border-color: #ffffff;
+        --text-secondary: #ffffff;
+    }
+    
+    .event-card {
+        border: 2px solid currentColor;
+    }
+}
+
+/* Focus Visible for Keyboard Navigation */
+:focus-visible {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+/* Skip Link for Accessibility */
+.skip-link {
+    position: absolute;
+    top: -40px;
+    left: 0;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+    padding: 8px;
+    text-decoration: none;
+    z-index: 100;
+}
+
+.skip-link:focus {
+    top: 0;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(5px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-in {
+    animation: fadeIn 0.2s ease-out;
+}
+/* ============================================
+   SMOOTH NAVIGATION TRANSITIONS
+   ============================================ */
+
+#dayView, #weekView, #monthView, #yearView {
+    animation-duration: 0.22s;
+    animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+    animation-fill-mode: both;
+}
+
+@keyframes navSlideInRight {
+    from { opacity: 0; transform: translateX(16px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes navSlideInLeft {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes navFadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+.nav-anim-next { animation-name: navSlideInRight; overflow: hidden; }
+.nav-anim-prev { animation-name: navSlideInLeft; overflow: hidden; }
+.nav-anim-switch { animation-name: navFadeIn; }
+
+/* ============================================
+   ALL-DAY ROW (Notion-style shared row)
+   ============================================ */
+
+#weekAllDayRow {
+    background: var(--bg-secondary);
+}
+
+#weekAllDayGrid {
+    width: 100%;
+}
+
+#weekAllDayGrid > div {
+    min-height: 28px;
+}
+
+@media (max-width: 768px) {
+    #weekAllDayRow {
+        font-size: 11px;
+    }
+    #weekAllDayGrid .event-card.all-day {
+        font-size: 10px;
+        padding: 1px 4px;
+    }
+}
+
+/* Mobile prayer button active state */
+#mobilePrayerBtn.text-amber-500 svg {
+    stroke: #f59e0b;
+}
+#mobilePrayerBtn.text-amber-500 span {
+    color: #f59e0b;
+}
+
+/* ============================================
+   GRADIENT THEME SUPPORT
+   Rich themes can set these for multi-color backgrounds
+   ============================================ */
+
+:root {
+    --sidebar-gradient: none;
+    --header-gradient: none;
+    --accent-gradient: none;
+    --accent-2: var(--accent);
+    --html-gradient: none;
+}
+
+/* Apply sidebar gradient when set */
+.sidebar-gradient-zone {
+    background: var(--sidebar-gradient, var(--bg-secondary)) !important;
+}
+
+.header-gradient-zone {
+    background: var(--header-gradient, var(--bg-primary)) !important;
+}
+
+/* Gradient accent text */
+.gradient-accent-text {
+    background: var(--accent-gradient, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ============================================
+   GRADIENT THEME — apply gradient vars to zones
+   ============================================ */
+
+/* ── Animated full-page background ── */
+html.gradient-theme {
+    background: var(--html-gradient, var(--bg-primary));
+    background-size: 400% 400%;
+    animation: gradientHtmlShift 14s ease-in-out infinite;
+    min-height: 100%;
+}
+
+html.gradient-theme body {
+    background: transparent !important;
+    min-height: 100%;
+}
+
+/* ── Calendar views transparent so html gradient bleeds through ── */
+html.gradient-theme #weekView,
+html.gradient-theme #weekBody,
+html.gradient-theme #weekAllDayRow,
+html.gradient-theme #monthView,
+html.gradient-theme #dayView,
+html.gradient-theme #yearView,
+html.gradient-theme .hour-row,
+html.gradient-theme #monthGrid > div {
+    background: transparent !important;
+}
+
+html.gradient-theme #monthGrid > div {
+    border-color: rgba(255,255,255,0.06) !important;
+}
+
+html.gradient-theme .hour-row:hover {
+    background: rgba(255,255,255,0.03) !important;
+}
+
+html.gradient-theme .day-column {
+    border-right-color: rgba(255,255,255,0.06) !important;
+}
+
+/* ── Animated sidebar ── */
+.gradient-theme #sidebar,
+.gradient-theme aside {
+    background: var(--sidebar-gradient, var(--bg-secondary)) !important;
+    background-size: 300% 300% !important;
+    animation: gradientSidebarShift 10s ease-in-out infinite !important;
+}
+
+/* ── Animated header and week-header ── */
+.gradient-theme header {
+    background: var(--header-gradient, var(--bg-primary)) !important;
+    background-size: 300% 100% !important;
+    animation: gradientHeaderShift 12s ease-in-out infinite !important;
+}
+
+.gradient-theme .week-header {
+    background: var(--header-gradient, var(--bg-primary)) !important;
+    background-size: 300% 100% !important;
+    animation: gradientHeaderShift 12s ease-in-out infinite !important;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.gradient-theme nav.theme-bg {
+    background: var(--header-gradient, var(--bg-primary)) !important;
+}
+
+/* ── Keyframes ── */
+@keyframes gradientHtmlShift {
+    0%   { background-position: 0% 0%; }
+    25%  { background-position: 100% 0%; }
+    50%  { background-position: 100% 100%; }
+    75%  { background-position: 0% 100%; }
+    100% { background-position: 0% 0%; }
+}
+
+@keyframes gradientSidebarShift {
+    0%   { background-position: 0% 0%; }
+    50%  { background-position: 100% 100%; }
+    100% { background-position: 0% 0%; }
+}
+
+@keyframes gradientHeaderShift {
+    0%   { background-position: 0% 0%; }
+    50%  { background-position: 100% 0%; }
+    100% { background-position: 0% 0%; }
+}
+
+/* Accent color on gradient themes */
+.gradient-theme .text-blue-600,
+.gradient-theme .dark\:text-blue-400 {
+    background: var(--accent-gradient, var(--accent));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Glow effect on events for gradient themes */
+.gradient-theme .event-card {
+    box-shadow: 0 2px 8px rgba(0,0,0,0.35);
+}
+
+/* Smooth background on panels */
+.gradient-theme .theme-bg-panel,
+.gradient-theme [class*="theme-bg-panel"] {
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+}
+
+/* Selected day in mini calendar */
+.gradient-theme .bg-blue-500 {
+    background: var(--accent) !important;
+}
+
+/* Border glow on active elements */
+.gradient-theme .border-blue-500 {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* Theme picker modal max-height */
+.modal-max-h {
+    max-height: 90vh;
+}
+
+/* ============================================
+   CROSS-MIDNIGHT EVENT CONTINUATION
+   ============================================ */
+
+/* Continuation segments (started previous day) — dashed top border, slightly muted */
+.event-card.event-continuation {
+    border-top: 2px dashed rgba(255,255,255,0.55);
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    opacity: 0.88;
+}
+
+.dark .event-card.event-continuation {
+    border-top-color: rgba(255,255,255,0.30);
+}
+
+/* ============================================
+   ARABIC LANGUAGE SUPPORT (.lang-ar class)
+   Layout stays LTR; only text direction flips
+   ============================================ */
+
+/* Arabic font */
+.lang-ar {
+    font-family: 'Tajawal', 'Inter', sans-serif;
+}
+
+/* Text direction for content areas */
+.lang-ar aside,
+.lang-ar #daySidebar,
+.lang-ar #monthGrid,
+.lang-ar #yearGrid,
+.lang-ar .modal-animate,
+.lang-ar #accountSettingsPanel,
+.lang-ar #calendarList {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Week/Day timeline: keep columns LTR (times stay on left), text RTL inside */
+.lang-ar .event-card {
+    text-align: right;
+    direction: rtl;
+}
+
+.lang-ar .event-card .resize-handle {
+    left: 0;
+    right: auto;
+}
+
+/* Make sure header stays readable */
+.lang-ar #currentMonth,
+.lang-ar #currentYear {
+    direction: rtl;
+}
+
+/* Mini calendar header - text right, grid stays LTR */
+.lang-ar #miniCalendarMonth {
+    text-align: right;
+}
+
+/* Sidebar panels */
+.lang-ar #daySidebar .flex,
+.lang-ar #daySidebar .task-list-scroll,
+.lang-ar #daySidebar input,
+.lang-ar #daySidebar textarea,
+.lang-ar #daySidebar button {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Fix sidebar space-x gap direction — ONLY inside daySidebar */
+.lang-ar #daySidebar .space-x-2 > * + *,
+.lang-ar #daySidebar .space-x-3 > * + * {
+    margin-left: 0;
+    margin-right: 0.5rem;
+}
+
+/* Modals */
+.lang-ar .fixed.inset-0 .theme-bg {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Week header day columns */
+.lang-ar .week-header > div {
+    direction: rtl;
+}
+
+/* Month grid cells */
+.lang-ar #monthGrid > div {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Year view month cards */
+.lang-ar #yearGrid > div {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Score header badges */
+.lang-ar #headerScores {
+    direction: rtl;
+}
+
+/* ── Status bar padding for native Android app ── */
+#appMainHeader {
+    padding-top: 22px !important;
+}
+
+/* ============================================
+   ALARM FAB (floating action button)
+   ============================================ */
+
+.alarm-fab {
+    position: absolute;
+    bottom: 16px;
+    right: 24px;
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: #f97316;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    border: none;
+    cursor: pointer;
+    z-index: 10;
+}
+
+/* ============================================
+   HOUR GRID (day/week view)
+   ============================================ */
+
+.hour-grid {
+    position: relative;
+    flex: 1;
+}

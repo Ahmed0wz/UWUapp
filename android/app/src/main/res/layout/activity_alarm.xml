@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0d0d0d">
+
+    <!-- Background image -->
+    <ImageView
+        android:id="@+id/alarm_bg"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:visibility="gone" />
+
+    <!-- Dark overlay (hidden until challenge phase) -->
+    <View
+        android:id="@+id/alarm_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="#BB000000"
+        android:alpha="0"
+        android:visibility="visible" />
+
+    <!-- ── PHASE 1: Wake screen ── -->
+    <LinearLayout
+        android:id="@+id/phase_wake"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="40dp">
+
+        <!-- Current time clock -->
+        <TextView
+            android:id="@+id/alarm_clock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="72sp"
+            android:textStyle="bold"
+            android:layout_marginBottom="8dp"
+            android:text="00:00" />
+
+        <!-- Event title -->
+        <TextView
+            android:id="@+id/alarm_event_title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#CCCCCC"
+            android:textSize="20sp"
+            android:gravity="center"
+            android:maxLines="2"
+            android:layout_marginBottom="4dp"
+            android:text="Event" />
+
+        <!-- Event time -->
+        <TextView
+            android:id="@+id/alarm_time"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#888888"
+            android:textSize="14sp"
+            android:gravity="center"
+            android:layout_marginBottom="64dp"
+            android:text="" />
+
+        <!-- Start button -->
+        <Button
+            android:id="@+id/alarm_start"
+            android:layout_width="180dp"
+            android:layout_height="56dp"
+            android:text="START"
+            android:textColor="#000000"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:backgroundTint="#FFFFFF"
+            android:layout_marginBottom="20dp" />
+
+        <!-- Snooze button -->
+        <Button
+            android:id="@+id/alarm_snooze"
+            android:layout_width="180dp"
+            android:layout_height="48dp"
+            android:text="Snooze 5 min"
+            android:textColor="#AAAAAA"
+            android:textSize="13sp"
+            android:backgroundTint="#22FFFFFF" />
+
+    </LinearLayout>
+
+    <!-- ── PHASE 2: Challenge screen ── -->
+    <LinearLayout
+        android:id="@+id/phase_challenge"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:padding="40dp"
+        android:visibility="gone">
+
+        <!-- Challenge label -->
+        <TextView
+            android:id="@+id/alarm_challenge_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#AAAAAA"
+            android:textSize="13sp"
+            android:gravity="center"
+            android:layout_marginBottom="12dp"
+            android:text="Solve to dismiss" />
+
+        <!-- Shape drawing for geometry questions -->
+        <ImageView
+            android:id="@+id/alarm_shape_view"
+            android:layout_width="200dp"
+            android:layout_height="200dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="8dp"
+            android:visibility="gone"
+            android:scaleType="fitCenter" />
+
+        <!-- Equation -->
+        <TextView
+            android:id="@+id/alarm_equation"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:gravity="center"
+            android:maxLines="4"
+            android:layout_marginBottom="16dp"
+            android:text="?" />
+
+        <!-- Progress dots -->
+        <TextView
+            android:id="@+id/alarm_progress"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#555555"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:layout_marginBottom="24dp"
+            android:text="" />
+
+        <!-- Answer input -->
+        <EditText
+            android:id="@+id/alarm_answer"
+            android:layout_width="200dp"
+            android:layout_height="wrap_content"
+            android:inputType="text"
+            android:textColor="#FFFFFF"
+            android:textSize="36sp"
+            android:gravity="center"
+            android:background="@null"
+            android:hint="?"
+            android:textColorHint="#444444"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Error -->
+        <TextView
+            android:id="@+id/alarm_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#EF4444"
+            android:textSize="12sp"
+            android:gravity="center"
+            android:layout_marginBottom="28dp"
+            android:text=""
+            android:visibility="invisible" />
+
+        <!-- Submit -->
+        <Button
+            android:id="@+id/alarm_submit"
+            android:layout_width="200dp"
+            android:layout_height="52dp"
+            android:text="Submit"
+            android:textColor="#000000"
+            android:backgroundTint="#FFFFFF" />
+
+    </LinearLayout>
+
+    <!-- ── Safety stop: appears after 5 minutes ── -->
+    <LinearLayout
+        android:id="@+id/safety_stop_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:paddingBottom="48dp"
+        android:paddingTop="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/safety_stop_hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#EF4444"
+            android:textSize="11sp"
+            android:gravity="center"
+            android:layout_marginBottom="8dp"
+            android:text="Safety stop available" />
+
+        <Button
+            android:id="@+id/safety_stop_btn"
+            android:layout_width="200dp"
+            android:layout_height="52dp"
+            android:text="STOP ALARM"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp"
+            android:textStyle="bold"
+            android:backgroundTint="#EF4444" />
+
+    </LinearLayout>
+
+</FrameLayout>

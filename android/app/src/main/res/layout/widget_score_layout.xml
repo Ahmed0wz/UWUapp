@@ -1,0 +1,153 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_score_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:padding="12dp"
+    android:background="@drawable/widget_background">
+
+    <!-- Left: score display -->
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_vertical">
+
+        <TextView
+            android:id="@+id/score_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#666666"
+            android:textSize="9sp"
+            android:textAllCaps="true"
+            android:layout_marginBottom="2dp"
+            android:text="Score" />
+
+        <TextView
+            android:id="@+id/score_today"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="32sp"
+            android:textStyle="bold"
+            android:text="0" />
+
+        <TextView
+            android:id="@+id/score_today_label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#444444"
+            android:textSize="8sp"
+            android:layout_marginBottom="10dp"
+            android:text="TODAY" />
+
+        <!-- Week/Month/Year/All row -->
+        <LinearLayout
+            android:id="@+id/score_detail_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/score_week" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="11sp" android:textStyle="bold" android:text="0" />
+                <TextView android:id="@+id/score_week_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#444444" android:textSize="7sp" android:text="WK" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/score_month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="11sp" android:textStyle="bold" android:text="0" />
+                <TextView android:id="@+id/score_month_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#444444" android:textSize="7sp" android:text="MO" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/score_year" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="11sp" android:textStyle="bold" android:text="0" />
+                <TextView android:id="@+id/score_year_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#444444" android:textSize="7sp" android:text="YR" />
+            </LinearLayout>
+
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/score_alltime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#CCCCCC" android:textSize="11sp" android:textStyle="bold" android:text="0" />
+                <TextView android:id="@+id/score_alltime_label" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#444444" android:textSize="7sp" android:text="ALL" />
+            </LinearLayout>
+
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Right: +/- buttons + optional variables -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center"
+        android:layout_marginStart="10dp">
+
+        <!-- + button -->
+        <TextView
+            android:id="@+id/score_add_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="+"
+            android:textColor="#22C55E"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:background="#1A22C55E"
+            android:layout_marginBottom="6dp" />
+
+        <!-- Amount label -->
+        <TextView
+            android:id="@+id/score_pts_label"
+            android:layout_width="40dp"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="5pts"
+            android:textColor="#444444"
+            android:textSize="8sp"
+            android:layout_marginBottom="6dp" />
+
+        <!-- - button -->
+        <TextView
+            android:id="@+id/score_sub_btn"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:gravity="center"
+            android:text="−"
+            android:textColor="#EF4444"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:background="#1AEF4444" />
+
+    </LinearLayout>
+
+    <!-- Variables list (shown when widget is wide enough) -->
+    <LinearLayout
+        android:id="@+id/score_vars_container"
+        android:layout_width="120dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:layout_marginStart="10dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/score_vars_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#555555"
+            android:textSize="8sp"
+            android:textAllCaps="true"
+            android:layout_marginBottom="4dp"
+            android:text="Variables" />
+
+        <ListView
+            android:id="@+id/score_vars_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:scrollbars="none" />
+
+    </LinearLayout>
+
+</LinearLayout>

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:padding="10dp"
+    android:background="@drawable/widget_background">
+
+    <!-- Left: Month + Day number + day name + Hijri -->
+    <LinearLayout
+        android:layout_width="48dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="top|center_horizontal"
+        android:paddingTop="2dp"
+        android:paddingEnd="6dp">
+
+        <TextView
+            android:id="@+id/widget_month_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#AAAAAA"
+            android:textSize="9sp"
+            android:textAllCaps="true"
+            android:text="MAR" />
+
+        <TextView
+            android:id="@+id/widget_day_num"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#FFFFFF"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:lineSpacingExtra="-4dp"
+            android:text="1" />
+
+        <TextView
+            android:id="@+id/widget_day_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#777777"
+            android:textSize="9sp"
+            android:text="MON" />
+
+        <TextView
+            android:layout_width="24dp"
+            android:layout_height="1dp"
+            android:background="#333333"
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="4dp"
+            android:text="" />
+
+        <TextView
+            android:id="@+id/widget_hijri"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#888888"
+            android:textSize="9sp"
+            android:gravity="center"
+            android:maxLines="3"
+            android:text="" />
+
+    </LinearLayout>
+
+    <!-- Thin divider -->
+    <TextView
+        android:layout_width="1dp"
+        android:layout_height="match_parent"
+        android:background="#22FFFFFF"
+        android:layout_marginEnd="8dp"
+        android:text="" />
+
+    <!-- Right: scrollable events list -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <!-- No events placeholder -->
+        <TextView
+            android:id="@+id/no_events"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textColor="#555555"
+            android:textSize="11sp"
+            android:gravity="center_vertical"
+            android:layout_marginTop="8dp"
+            android:text="No events today"
+            android:visibility="gone" />
+
+        <!-- All-day events (shown above list) -->
+        <TextView android:id="@+id/allday1"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1"
+            android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"
+            android:layout_marginBottom="2dp"
+            android:visibility="gone" android:text="" />
+
+        <TextView android:id="@+id/allday2"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="10sp" android:textColor="#FFFFFF" android:maxLines="1"
+            android:paddingStart="8dp" android:paddingEnd="8dp"
+            android:paddingTop="3dp" android:paddingBottom="3dp"
+            android:layout_marginBottom="3dp"
+            android:visibility="gone" android:text="" />
+
+        <!-- Scrollable events ListView -->
+        <ListView
+            android:id="@+id/events_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:scrollbars="none" />
+
+    </LinearLayout>
+
+</LinearLayout>
