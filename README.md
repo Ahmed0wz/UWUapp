@@ -185,7 +185,7 @@ See [CLAUDE.md](CLAUDE.md) for the full technical reference — architecture, da
 
 ## License
 
-MIT — see [LICENSE](LICENSE)
+MIT — see [LICENSE.txt](LICENSE.txt)
 
 ---
 
