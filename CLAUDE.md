@@ -11,13 +11,14 @@ CHANGES.txt, previous CLAUDE.md).
 UWU Calendar is a native Android calendar + productivity app built with
 Capacitor (vanilla JS front end, Java back end). Features: dual Gregorian/Hijri
 calendar, prayer time integration, equation-challenge alarm system, journaling,
-four-period task management, a programmable scoring engine, 12 themes, Firebase
-cloud sync, and 4 Android home screen widgets. Full Arabic/English bilingual
-support throughout.
+four-period task management, a programmable scoring engine, 19 themes with animated
+gradient support and a custom theme creator, Firebase cloud sync, and 4 Android
+home screen widgets. Full Arabic/English bilingual support throughout.
 
 - **Package:** `com.ahmed.uwucalendar`
 - **Firebase project:** `a-great-calendar`
 - **Live PWA:** https://ahmed0wz.github.io/UWU/
+- **GitHub:** https://github.com/ahmed0wz/UWU
 
 ---
 
@@ -67,10 +68,10 @@ Load order matches this table top-to-bottom.
 | File | Contents |
 |------|----------|
 | `constants.js` | `STORAGE_KEYS`, `TRANSLATIONS`, `t()`, `applyLanguage()`, `CALENDAR_COLORS`, `DEFAULT_CALENDARS`, `THEMES`, `THEME_NAMES_AR`, `PRAYER_NAMES` |
-| `state.js` | Global `state` object, `events` array, DOM helpers (`$`, `showEl`, `hideEl`), `dateToLocalString()`, `todayLocalString()`, prayer time API (`fetchPrayerTimings`, `getPrayerTimings`, `savePrayerTimesCache`, `loadPrayerTimesCache`), `getPrayerTimeInMinutes()`, `minutesToTimeString()`, `islamicMonths` array, `_resizeState` |
+| `state.js` | Global `state` object, `events` array, DOM helpers (`$`, `showEl`, `hideEl`), `dateToLocalString()`, `todayLocalString()`, prayer time API (`fetchPrayerTimings`, `getPrayerTimings`, `savePrayerTimesCache`, `loadPrayerTimesCache`), `getPrayerTimeInMinutes()`, `minutesToTimeString()` |
 | `hijri.js` | Umm al-Qura table, `toHijri()`, `toHijriArithmetic()`, Hijri calendar rendering, moon-sighting offset management |
 | `storage.js` | `saveToStorage` / `loadFromStorage` / `removeFromStorage`, all per-feature save/load functions, user management, `loadAllData()`, `saveAllData()`, location settings, score calculators (`calcDayTotal`, `calcDayTaskPts`, `calcDayEventPts`), `fmtScore()` |
-| `data.js` | Event/theme/background/calendar persistence, `applyTheme()`, theme picker UI, calendar management UI |
+| `data.js` | Event/theme/background/calendar persistence, `applyTheme()`, `applyCustomCSS()`, `loadCustomCSS()`, `openThemePicker()`, `openThemeEditor()`, `openCustomCSSEditor()`, custom theme CRUD, `_generateGradientVars()`, calendar management UI |
 | `events-modal.js` | Event creation/edit modal (`openModal()`), prayer anchor UI, custom repeat sheet, `getRepeatDatesInWindow()`, `isRepeatOccurrence()`, `getEventsForDate()`, `resolvePrayerTimesSync()`, `getNthWeekdayOfMonth()`, `getNthWeekdayInfo()` |
 | `events-ui.js` | Event details panel, edit-series modal, event DOM rendering, overlap layout |
 | `views.js` | Week, Month, Year, Day views; mini calendar; `calcMonthTotal()`, `calcYearTotal()`, `calcAllTimeTotal()`, `calcHijriMonthTotal()` |
@@ -88,17 +89,13 @@ Android assets mirror `www/` — run `npx cap sync android` after any web change
 ## Initialization Flow
 
 `DOMContentLoaded` in `sync.js`:
-1. `loadUsers()` → `loadAllData()` → `applyLanguage()` (if Arabic)
+1. `loadUsers()` → `loadAllData()` → `loadCustomCSS()` → `applyLanguage()` (if Arabic)
 2. `initSync()` → `initNotifications()`
 3. `setTimeout(updateWidgetData, 2000)`
-4. Register `visibilitychange` listener (Capacitor only) — on app resume, calls
-   `AP.getPendingScoreAdjustment()` and applies any pending widget ±5 score
-   adjustments to `state.journalEntries[today]`, then saves + re-renders
-5. `await initLocation()` (auto-detects GPS if no saved location)
-6. `renderWeekView()` → `renderMiniCalendar()` → `updateTimeIndicator()`
-7. `setInterval` every 60s → `updateTimeIndicator()` + `updateDayTimeIndicator()` (if day view)
-8. `setupEventListeners()` → `updateHeaderScores()` → `initBackHandler()`
-9. `updateCalendarModeToggleUI()`
+4. `initLocation()` (auto-detects GPS if no saved location)
+5. `renderWeekView()` → `renderMiniCalendar()` → `updateTimeIndicator()`
+6. `setupEventListeners()` → `updateHeaderScores()` → `initBackHandler()`
+7. `updateCalendarModeToggleUI()`
 
 ---
 
@@ -128,7 +125,7 @@ const state = {
     usePrayerTimes: false,        // prayer mode active in event modal
     selectedPrayer: 'Fajr',
     prayerTimesForDate: null,     // prayer times for the date in event modal
-    journalEntries: {},           // { 'YYYY-MM-DD': { title, content, score, expression, timestamp } }
+    journalEntries: {},           // { 'YYYY-MM-DD': { title, content, score } }
     variables: {},                // { varName: numericValue }
     currentDaySidebar: null,
     sidebarView: null,
@@ -139,13 +136,12 @@ const state = {
     pfp: null,
     monthlyBackgrounds: {},       // { 'YYYY-MM': { image, opacity } }
     calendarMode: 'gregorian',    // 'gregorian' | 'hijri'
-    hijriMonthOffsets: {},        // { 'HY_HM': -1|0|1 } — user moon-sighting adjustment
+    hijriMonthOffsets: {},        // { 'HY_HM': -1|0|1 }
     language: 'en'
 };
 
 let events = [];                  // master events array — base events only, never virtual instances
 let _pendingDetailsEvent = null;
-let _resizeState = null;          // global resize tracking (single document-level listener)
 ```
 
 ---
@@ -161,7 +157,7 @@ EVENTS(user):         `calendar_events_${user}`
 THEME(user):          `calendar_theme_${user}`
 BACKGROUND(user):     `calendar_background_${user}`
 CALENDARS(user):      `calendar_calendars_${user}`
-                      `calendar_calendars_${user}_active`   // active calendar IDs (suffix, not separate key)
+                      `calendar_calendars_${user}_active`   // active calendar IDs
 LOCATION(user):       `calendar_location_${user}`
                       `calendar_location_${user}_method`    // prayer calculation method
 PRAYER_TIMES_CACHE(user): `calendar_prayer_cache_${user}`
@@ -176,25 +172,21 @@ MONTHLY_BG(user):     `calendar_monthly_bg_${user}`
 CALENDAR_MODE(user):  `calendar_mode_${user}`
 HIJRI_OFFSETS(user):  `calendar_hijri_offsets_${user}`
 LANGUAGE:             'calendar_language'                   // global, not per-user
-ALARM_DIFFICULTY:     'uwu_alarm_difficulty'                // global, not per-user
-ALARM_EQ_COUNT:       'uwu_alarm_eq_count'                  // global, not per-user
-ALARM_RINGTONE:       'uwu_alarm_ringtone'                  // global, not per-user
-ALARM_RINGTONE_NAME:  'uwu_alarm_ringtone_name'             // global, not per-user
-ALARM_SNOOZE_MIN:     'uwu_alarm_snooze_min'                // global, not per-user
-ALARM_GENTLE_WAKE:    'uwu_alarm_gentle_wake'               // global, not per-user
 STANDALONE_ALARMS:    'uwu_standalone_alarms'               // global, not per-user
 SYNC_CONFIG:          'calendar_sync_config'                // per-user via _syncKey()
 SYNC_META:            'calendar_sync_meta'
 SYNC_STATUS:          'calendar_sync_status'
+CUSTOM_THEMES:        'calendar_custom_themes'              // global, not per-user
+CUSTOM_CSS:           'calendar_custom_css'                 // global, not per-user
 ```
 
 Temporary keys used during modal editing (cleared on save):
 `_editAlarmEquationTypes`, `_editAlarmEqCount`, `_editAlarmSnoozeMins`,
 `_editAlarmSnoozeLimit`, `_editAlarmRingtoneUri`, `_editAlarmRingtoneName`,
 `_editAlarmGentleWake`, `_editAlarmWakeUpCheck`, `_editAlarmSafetyStop`,
-`_editAlarmEqTimer`, `_eventAlarmEquationTypes_tmp`, `_eventAlarmDifficulty_tmp`,
-`_eventAlarmEqCount_tmp`, `_eventAlarmSnooze_tmp`, `_eventAlarmSnoozeLimit_tmp`,
-`_eventAlarmRingtoneUri_tmp`, `_eventAlarmRingtoneName_tmp`,
+`_editAlarmSafetyStopMins`, `_editAlarmEqTimer`,
+`_eventAlarmEquationTypes_tmp`, `_eventAlarmEqCount_tmp`, `_eventAlarmSnooze_tmp`,
+`_eventAlarmSnoozeLimit_tmp`, `_eventAlarmRingtoneUri_tmp`, `_eventAlarmRingtoneName_tmp`,
 `_eventAlarmGentleWake_tmp`, `_eventAlarmWakeUpCheck_tmp`, `_eventAlarmSafetyStop_tmp`
 
 ---
@@ -269,20 +261,6 @@ When editing a virtual instance, JS resolves back to the base event ID via
 module and works correctly there. It is **not implemented** in `getRepeatDatesInWindow()`
 or `isRepeatOccurrence()` — calendar events with `repeat: 'weekends'` will silently
 produce no occurrences (falls through to `default: return false`).
-
-### Journal Entry Object
-
-```javascript
-state.journalEntries['2025-03-23'] = {
-    title: '',
-    content: '',
-    score: 0,
-    expression: '0',    // raw score formula string (e.g. 'sleep * 10 + exercise * 30')
-    timestamp: 0,       // Date.now() stamped on every save
-}
-```
-
-Journal streak: counted backwards from today in `updateWidgetData()`.
 
 ### Standalone Alarm Object
 
@@ -427,12 +405,17 @@ via HTML5 drag events; swipe-to-delete via touch delta.
 
 ---
 
-## Variable System
+## Journal & Variable System
 
-`state.variables = { sleep: 7, exercise: 1 }`. Users write a math expression
-(e.g. `sleep * 10 + exercise * 30`) in the journal score field.
+```javascript
+state.journalEntries['2025-03-23'] = { title, content, score }
+```
+
+Journal streak: counted backwards from today in `updateWidgetData()`.
+
+Variable system: `state.variables = { sleep: 7, exercise: 1 }`. Users write a
+math expression (e.g. `sleep * 10 + exercise * 30`) in the score field.
 `evaluateScoreExpression()` replaces variable names and evaluates safely.
-The expression string is saved in `journalEntries[dateStr].expression`.
 
 ---
 
@@ -456,15 +439,74 @@ the shorter mobile labels.
 
 ## Theme System
 
-12 themes in `THEMES` array. Each has `light` and `dark` CSS variable maps
+19 preset themes in `THEMES` array (13 standard + 6 new: Nord, Gruvbox, Tokyo Night,
+Catppuccin Mocha, Everforest, Dracula). Each has `light` and `dark` CSS variable maps
 applied to `:root`. Gradient themes (`crimson_moon`, `chroma_glow`, `sakura`,
 `aurora`, `golden_hour`) are **dark-only** — `applyTheme()` forces
 `effectiveMode = 'dark'` for them and shows a toast if the user tries to toggle.
 
-Theme IDs: `default`, `discord`, `midnight`, `forest`, `sunset`, `rose`, `slate`,
-`crimson_moon`, `chroma_glow`, `sakura`, `aurora`, `golden_hour`.
-
 `selectTheme(themeId)` → `applyTheme()` → `saveTheme()`.
+
+`applyTheme()` also calls `applyCustomCSS()` at the end so custom CSS vars always
+override the theme's inline styles after a theme switch.
+
+### Gradient Theme Animation
+
+All gradient themes use CSS `background-size: 400% 400%` + `animation: gradientHtmlShift`
+on `html.gradient-theme`. The `--html-gradient` variable is an 8-stop gradient; the
+browser animates `background-position` for smooth color shifting. Sidebar (10s) and
+header (12s) animate independently from the html background (14s).
+
+Calendar view containers (`#weekView`, `#weekBody`, `#monthView`, etc.) are set to
+`background: transparent` under `.gradient-theme` so the animated html background
+bleeds through.
+
+### Custom Themes
+
+Stored in `STORAGE_KEYS.CUSTOM_THEMES` (`calendar_custom_themes`) as an array of
+theme objects. Loaded via `loadCustomThemes()`, saved via `saveCustomThemes()`.
+
+Custom theme object shape:
+```javascript
+{
+    id: 'custom_1700000000000',
+    name: 'My Theme',
+    description: 'Custom theme',
+    preview: ['#hex', '#hex', '#hex'],
+    custom: true,
+    gradient: false,           // true for gradient custom themes
+    // gradient-only fields:
+    gradC1: '#hex', gradC2: '#hex', gradC3: '#hex', gradC4: '#hex',
+    gradAccent: '#hex',
+    light: { '--bg-primary': '#hex', ... },
+    dark:  { '--bg-primary': '#hex', ... },
+}
+```
+
+`applyTheme()` checks `loadCustomThemes()` if the themeId is not found in `THEMES`.
+
+`_generateGradientVars(c1, c2, c3, c4, accent)` takes 4 colors + accent and returns
+a full set of CSS variable values including all gradient vars.
+
+### Custom CSS
+
+Stored in `STORAGE_KEYS.CUSTOM_CSS` (`calendar_custom_css`). Applied via
+`applyCustomCSS(css)` which:
+1. Injects a `<style id="uwu-custom-css">` tag (handles classes, selectors, animations)
+2. Parses all `:root { --var: value; }` blocks and applies each var as an inline style
+   via `element.style.setProperty()` — giving them equal priority to theme vars but
+   running after them, so they win
+3. Tracks applied vars in `data-custom-vars` attribute for cleanup on next call
+4. Auto-adds `.gradient-theme` class if any gradient variable is set
+
+`loadCustomCSS()` is called in `DOMContentLoaded` after `loadAllData()`.
+`applyTheme()` calls `applyCustomCSS()` after applying theme vars.
+
+### Back Button Steps (updated)
+
+`handleAndroidBack()` now includes these additional steps before `themePickerModal`:
+- `customCSSEditorModal` → remove + reopen theme picker
+- `themeEditorModal` → remove + reopen theme picker
 
 ---
 
@@ -499,10 +541,10 @@ JS scheduleAlarm() / scheduleStandaloneAlarm()
 ```
 
 **Every intent in this chain must carry all parameters:**
-`EXTRA_EVENT_TITLE`, `EXTRA_EVENT_TIME`, `EXTRA_EVENT_ID`, `EXTRA_DIFFICULTY`,
-`EXTRA_EQUATION_TYPES`, `EXTRA_EQ_COUNT`, `EXTRA_SNOOZE_MIN`, `EXTRA_SNOOZE_LIMIT`,
-`EXTRA_SNOOZE_COUNT`, `EXTRA_RINGTONE`, `EXTRA_GENTLE_WAKE`, `EXTRA_WAKE_UP_CHECK`,
-`EXTRA_SAFETY_STOP`, `EXTRA_EQ_TIMER`. Missing one causes silent default-value substitution.
+`EXTRA_EVENT_TITLE`, `EXTRA_EVENT_TIME`, `EXTRA_EVENT_ID`, `EXTRA_EQUATION_TYPES`,
+`EXTRA_EQ_COUNT`, `EXTRA_SNOOZE_MIN`, `EXTRA_SNOOZE_LIMIT`, `EXTRA_SNOOZE_COUNT`,
+`EXTRA_RINGTONE`, `EXTRA_GENTLE_WAKE`, `EXTRA_WAKE_UP_CHECK`, `EXTRA_SAFETY_STOP`,
+`EXTRA_SAFETY_STOP_MINS`, `EXTRA_EQ_TIMER`. Missing one causes silent default-value substitution.
 
 ### AlarmActivity
 
@@ -531,10 +573,10 @@ equation text matches something in the 5-item `recentEquations` list.
 1. `PREF_ACTIVE = true` on start; set `false` only on legitimate dismiss
 2. `onDestroy` checks `PREF_ACTIVE` → tries `startActivity(buildRelaunchIntent())`
    + `scheduleImmediateRefire()` (200ms AlarmManager backup)
-3. Back button blocked in challenge phase (`onBackPressed()` override — see Gotcha #7)
+3. Back button blocked in challenge phase
 4. `onUserLeaveHint` (home button, recent apps) → `startActivity(buildRelaunchIntent())`
 5. Inactivity timer: 40s without typing → sound resumes
-6. Safety stop: 5-minute runnable fades in the emergency stop button
+6. Safety stop: user-configured `safetyStopMins` runnable fades in the emergency stop button
 7. Zero equation types = tap-to-dismiss (START immediately calls `dismiss()`)
 
 **Gentle wake:** volume starts at 0, `volumeEnforcer` runnable increments every 2s
@@ -542,24 +584,18 @@ over 30 seconds.
 
 **Canvas diagrams** — drawn programmatically via `Bitmap` + `Canvas`, stored in
 `shapeView` (ImageView). Current diagram types: `circle_area`, `arc_length`,
-`sector_area`, `chord`, `vt_graph`, `circuit_series`, `circuit_parallel`.
-
-**Snooze alarm type:** `snooze()` and `scheduleImmediateRefire()` use
-`setExactAndAllowWhileIdle` (not `setAlarmClock`) — this is intentional. Snooze
-is a secondary reschedule that does not need status-bar visibility. Only the
-initial `scheduleAlarm()` in `AlarmPlugin` uses `setAlarmClock`.
+`sector_area`, `chord_length`, `vt_graph`, `circuit_series`, `circuit_parallel`.
 
 ### Boot Alarm Persistence
 
 `BootReceiver` (`directBootAware="true"`) fires on `LOCKED_BOOT_COMPLETED`,
-`BOOT_COMPLETED`, `USER_UNLOCKED`. A static `sFired` flag (volatile) ensures it
-only acts once. It starts `AlarmRescheduleService` (a `ForegroundService`) which:
-1. Guards against duplicate runs with a static `sRunning` flag
-2. Posts a low-priority notification (`IMPORTANCE_MIN`)
-3. Reads alarm params from device-protected SharedPreferences (`uwu_boot_alarms`
+`BOOT_COMPLETED`, `USER_UNLOCKED`. A static `sFired` flag ensures it only acts
+once. It starts `AlarmRescheduleService` (a `ForegroundService`) which:
+1. Posts a low-priority notification
+2. Reads alarm params from device-protected SharedPreferences (`uwu_boot_alarms`
    prefs — created via `createDeviceProtectedStorageContext()`)
-4. Calls `am.setAlarmClock()` for each future alarm
-5. Calls `stopForeground(STOP_FOREGROUND_REMOVE)` + notification cancel + stops itself
+3. Calls `am.setAlarmClock()` for each future alarm
+4. Calls `stopForeground(STOP_FOREGROUND_REMOVE)` + notification cancel + stops itself
 
 `MainActivity.onResume()` also calls `AlarmRescheduleService.rescheduleFromStorage()`
 as a fallback in case the boot broadcast was blocked entirely.
@@ -575,7 +611,7 @@ Battery optimization: `AlarmPlugin` exposes `checkBatteryOptimization()` and
 ## Widget System
 
 JS calls `WP.updateData({ data: JSON.stringify(payload) })` on every data change.
-All four widgets read from `UWUWidget` SharedPreferences (`"widget_data"` key).
+All four widgets read from `UWUWidget` SharedPreferences.
 
 Widget payload:
 ```javascript
@@ -595,62 +631,15 @@ Widget payload:
 Language travels in this payload — it is **never** stored separately in
 SharedPreferences. Java reads it via `WidgetData.isAr(context)`.
 
-### Widget Classes
+**Score widget ±5 buttons:** Write `score_pending_adjustment` to `UWUWidget`
+prefs. JS polls via `AP.getPendingScoreAdjustment()` on `visibilitychange`.
 
-| Widget | Java class | Min size | Deep link |
-|--------|-----------|----------|-----------|
-| Events | `EventsWidget` | 146×146dp | `open_view=day` |
-| Tasks | `TasksWidget` | 146×73dp | `open_view=tasks` |
-| Journal | `JournalWidget` | 146×146dp | `open_view=journal` |
-| Score | `ScoreWidget` | 146×73dp | `open_view=score` |
-
-All four support `home_screen|keyguard` and `horizontal|vertical` resize.
-`updatePeriodMillis="1800000"` (30 min) — but `WidgetPlugin.updateData()` pushes
-updates immediately on every JS data change.
-
-**Score widget ±5 buttons:** `ScoreAdjustReceiver` handles `SCORE_ADD` /
-`SCORE_SUBTRACT` broadcast actions. It writes `score_pending_adjustment` to
-`UWUWidget` prefs and updates `scoreDay` optimistically in `widget_data` for
-immediate visual feedback. JS reads the pending value via
-`AP.getPendingScoreAdjustment()` on `visibilitychange` and applies it to the
-real journal score.
-
-**Task checkbox taps:** `TaskToggleReceiver` handles `TASK_TOGGLE` broadcasts from
-`TasksWidget`. It modifies `taskList` in `widget_data` directly (toggling
-`completed`) and calls `TasksWidget.update()`. There is no JS involvement —
-`WidgetPlugin.updateTaskStatus()` does **not** exist.
-
-**Widget deep links:** `MainActivity.handleOpenViewIntent()` evaluates JS after
-800ms delay. Supported `open_view` values and their JS calls:
-
-| Value | JS called |
-|-------|-----------|
-| `"day"` | `closeAllOverlays();switchView('day');` |
-| `"tasks"` | `closeAllOverlays();openViewAllTasks();` |
-| `"journal"` | `closeAllOverlays();showJournalEditor();` |
-| `"score"` | `closeAllOverlays();openScoreView();` |
+**Widget deep links:** `MainActivity.handleOpenViewIntent()` calls
+`closeAllOverlays()` first (defined in `sync.js`), then switches to the target
+view via `evaluateJavascript()` after an 800ms delay.
 
 `closeAllOverlays()` closes every modal, panel, sidebar, and dynamic overlay in
 one pass — each operation wrapped in `try/catch`.
-
-### Score Widget Responsive Behaviour
-
-- `minH >= 160dp` → shows detail row (week/month/year/alltime scores)
-- `minW >= 280dp` → shows variables list (`ScoreVariablesService` remote adapter)
-  Tapping a variable item fires `ScoreAdjustReceiver.ACTION_ADD` with the variable's
-  numeric value as amount.
-
-### Supporting Java Classes
-
-| Class | Role |
-|-------|------|
-| `WidgetData` | Loads `widget_data` JSON from `UWUWidget` prefs; `isAr()`, `colorForKey()` |
-| `WidgetPlugin` | Capacitor plugin — `updateData()` only |
-| `ScoreAdjustReceiver` | ±5 score button handler for `ScoreWidget` |
-| `TaskToggleReceiver` | Task checkbox handler for `TasksWidget` |
-| `EventsWidgetService` | `RemoteViewsService` for scrollable events list |
-| `TasksWidgetService` | `RemoteViewsService` for scrollable tasks list |
-| `ScoreVariablesService` | `RemoteViewsService` for scrollable variables list |
 
 ---
 
@@ -712,8 +701,8 @@ Capacitor.Plugins.App.addListener('backButton', () => {
 | `removeAlarmBackground()` | Clear alarm wallpaper |
 | `checkOverlayPermission()` | Returns `{ granted: bool }` |
 | `requestOverlayPermission()` | Opens system overlay settings |
-| `getPendingScoreAdjustment()` | Returns `{ adjustment: n }` from widget ±5; clears after read |
-| `checkBatteryOptimization()` | Returns `{ exempt: bool }` — `true` if app is whitelisted |
+| `getPendingScoreAdjustment()` | Returns `{ adjustment: n }` from widget ±5 |
+| `checkBatteryOptimization()` | Returns `{ optimized: bool }` |
 | `requestBatteryOptimization()` | Opens battery optimization settings |
 | `saveAlarmStore({ alarmsJson })` | **No-op** (legacy, kept for compat) |
 
@@ -721,22 +710,8 @@ Capacitor.Plugins.App.addListener('backButton', () => {
 
 | Method | Purpose |
 |--------|---------|
-| `updateData({ data })` | Write JSON payload to SharedPreferences, trigger refresh on all 4 widgets |
-
----
-
-## Supporting Java Activities
-
-### `RingtonePickerActivity`
-Wraps `RingtoneManager.ACTION_RINGTONE_PICKER`. Result stored in `uwu_ringtone_result`
-SharedPreferences (`uri`, `name`, `ready` keys). JS polls via `AP.getRingtoneResult()`
-on `visibilitychange` because Capacitor's `handleOnActivityResult` is unreliable.
-
-### `BgPickerActivity`
-Wraps `ACTION_GET_CONTENT` for image selection. Copies the selected image to
-`getFilesDir()/alarm_bg.jpg` (private app storage) to maintain persistent access
-beyond the original content URI lifetime. Stores absolute file path in
-`uwu_alarm_bg` SharedPreferences (`bg_uri` key).
+| `updateData({ data })` | Write JSON payload to SharedPreferences, trigger refresh |
+| `updateTaskStatus({ taskList })` | Update task completion from widget checkbox tap |
 
 ---
 
@@ -770,14 +745,11 @@ Each account has independent `syncCode` and cloud partition.
 - `AlarmActivity`: `showOnLockScreen`, `turnScreenOn`, `excludeFromRecents`,
   `taskAffinity=""`
 - `AlarmRescheduleService`: declared with `directBootAware="true"`, type `shortService`
-- Permissions:
-  `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`,
+- Permissions: `RECEIVE_BOOT_COMPLETED`, `SCHEDULE_EXACT_ALARM`, `USE_EXACT_ALARM`,
   `USE_FULL_SCREEN_INTENT`, `WAKE_LOCK`, `SYSTEM_ALERT_WINDOW`, `POST_NOTIFICATIONS`,
-  `VIBRATE`, `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`,
-  `INTERNET`,
-  `READ_MEDIA_IMAGES`, `READ_EXTERNAL_STORAGE` (maxSdkVersion="32"),
+  `VIBRATE`, `ACCESS_FINE_LOCATION`, `READ_MEDIA_IMAGES`,
   `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_SHORT_SERVICE`,
-  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`, `MODIFY_AUDIO_SETTINGS`
+  `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`
 
 ---
 
@@ -815,25 +787,7 @@ if (!isPreviewMode && !isDismissingOrSnoozing &&
 
 ---
 
-### 2. Event alarms ignore `snoozeLimit` and `safetyStop`
-
-**Location:** `notifications.js` — the `AP.scheduleAlarm()` call inside
-`scheduleEventNotification()`
-
-**Problem:** The call passes `eqTimer` but omits `snoozeLimit` and `safetyStop`.
-Both are saved on the event object and shown in the event alarm popup, but they
-never reach Java. Event alarms always fire with unlimited snoozes and no safety
-stop button regardless of the user's settings. Standalone alarms are unaffected.
-
-**Fix:** Add to the `scheduleAlarm()` call:
-```javascript
-snoozeLimit: ev.alarmSnoozeLimit ?? 0,
-safetyStop:  !!ev.alarmSafetyStop,
-```
-
----
-
-### 3. `weekends` repeat not implemented for calendar events
+### 2. `weekends` repeat not implemented for calendar events
 
 **Location:** `events-modal.js` — `getRepeatDatesInWindow()` and
 `isRepeatOccurrence()`
@@ -855,11 +809,7 @@ but filtering for `getDay() === 0 || getDay() === 6`.
 2. **Alarm intent chain — all parameters must be present in every `putExtra` call**
    in `AlarmPlugin`, `AlarmReceiver`, `AlarmActivity` (snooze intent, wake-up check
    intent, relaunch intent, refire broadcast), `AlarmRescheduleService`. Missing
-   one causes silent default-value substitution. The full list is:
-   `EXTRA_EVENT_TITLE`, `EXTRA_EVENT_TIME`, `EXTRA_EVENT_ID`, `EXTRA_DIFFICULTY`,
-   `EXTRA_EQUATION_TYPES`, `EXTRA_EQ_COUNT`, `EXTRA_SNOOZE_MIN`, `EXTRA_SNOOZE_LIMIT`,
-   `EXTRA_SNOOZE_COUNT`, `EXTRA_RINGTONE`, `EXTRA_GENTLE_WAKE`, `EXTRA_WAKE_UP_CHECK`,
-   `EXTRA_SAFETY_STOP`, `EXTRA_EQ_TIMER`.
+   one causes silent default-value substitution.
 
 3. **Tailwind CDN limitations.** Arbitrary values like `z-[200]` do not work with
    the pre-built CDN Tailwind. Use `element.style.zIndex = '200'` for runtime
@@ -878,18 +828,12 @@ but filtering for `getDay() === 0 || getDay() === 6`.
    readable before first unlock. Regular `getSharedPreferences()` is
    credential-encrypted and blocked until then.
 
-7. **`onBackPressed()` is deprecated on Android 13+.** In `MainActivity`, always
-   use `getOnBackPressedDispatcher().addCallback()` — never add `onBackPressed()`
-   overrides there. **Exception:** `AlarmActivity` intentionally uses an
-   `onBackPressed()` override to block the back button during the challenge phase.
-   This is correct behaviour for a security-critical screen.
+7. **`onBackPressed()` is deprecated on Android 13+.** Always use
+   `getOnBackPressedDispatcher().addCallback()`. Never add `onBackPressed()` overrides.
 
-8. **`setAlarmClock` vs `setExactAndAllowWhileIdle`.** Use `setAlarmClock` for
-   the initial scheduling of user-facing alarms in `AlarmPlugin.scheduleAlarm()`
-   and `AlarmRescheduleService` — it is higher priority, shown in the status bar,
-   and fires reliably on the lock screen. **Exception:** `AlarmActivity.snooze()`
-   and `scheduleImmediateRefire()` use `setExactAndAllowWhileIdle`, which is
-   intentional — snooze reschedules do not need status-bar presence.
+8. **Always use `setAlarmClock`** for user-facing alarms, not
+   `setExactAndAllowWhileIdle`. It is higher priority, shown in the status bar,
+   and fires reliably on the lock screen.
 
 9. **Score calculations.** `calcDayTotal` sums journal score + day task points +
    event points. Week/month/year totals also separately add their period's task
@@ -914,14 +858,21 @@ but filtering for `getDay() === 0 || getDay() === 6`.
     (`parentId` present) and re-saves — a one-time migration from the old approach
     of storing virtual instances.
 
-15. **`checkBatteryOptimization()` returns `{ exempt: bool }`, not `optimized`.**
-    `exempt: true` means the app IS whitelisted (battery optimization is disabled
-    for it). JS code checking this result must use `.exempt`, not `.optimized`.
+15. **All CSS must live in `styles.css`.** No hardcoded hex colors in JS template
+    literals or inline `style=` attributes. Use CSS classes + `classList` toggling.
+    Arbitrary Tailwind values (`z-[200]`) do not work with CDN Tailwind — use
+    `element.style.zIndex = '200'` instead. The `cssText` assignment replaces all
+    inline styles — set any inline style properties after `cssText`, or include them
+    in the `cssText` string.
 
-16. **`WidgetPlugin.updateTaskStatus()` does not exist.** Task toggling from the
-    widget is handled entirely natively by `TaskToggleReceiver` — no JS call is
-    made. Do not attempt to call `WP.updateTaskStatus()`.
+16. **`applyCustomCSS()` must parse `:root` blocks.** Simply injecting a `<style>`
+    tag is not enough — `applyTheme()` uses `element.style.setProperty()` (inline
+    styles) which beat stylesheet rules. `applyCustomCSS()` also reads `:root { }`
+    blocks from the CSS and re-applies them as inline styles so they override the
+    theme. It tracks applied vars in `data-custom-vars` for cleanup.
 
-17. **Journal score expression is separate from score value.** The `expression`
-    field stores the raw formula string; `score` stores the computed number. Both
-    must be saved when updating the journal. Never update only one.
+17. **Gradient theme class.** `html.gradient-theme` must be present for gradient
+    CSS to apply. Set by `applyTheme()` when a gradient preset or custom gradient
+    theme is active, and also by `applyCustomCSS()` when it detects gradient vars.
+    Calendar views are transparent under this class so the animated `html` background
+    bleeds through — do not set `background` on those containers.
