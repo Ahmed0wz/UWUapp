@@ -563,12 +563,12 @@ function openCustomCSSEditor() {
             <button onclick="_saveCustomCSSEditor()" class="text-sm font-semibold px-3 py-1.5 rounded-xl bg-blue-500 text-white">${ar ? 'حفظ' : 'Save'}</button>
         </div>
 
-        <!-- Info strip -->
-        <div class="px-4 py-3 border-b theme-border flex items-start gap-2.5 shrink-0">
-            <svg class="w-4 h-4 text-blue-500 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-            <p class="text-xs theme-text-secondary leading-relaxed">${ar
-                ? 'أضف أي كود CSS هنا. يؤثر على المتغيرات والكلاسات وكل شيء في التطبيق. للمستخدمين المتقدمين — النسخة المفتوحة على GitHub توفر تحكمًا كاملًا.'
-                : 'Write any CSS here. It overrides variables, classes, and anything in the app UI. For power users — the open-source version on GitHub gives full control.'
+        <!-- Warning strip -->
+        <div class="px-4 py-3 border-b theme-border flex items-start gap-2.5 shrink-0 bg-orange-500 bg-opacity-10 border-orange-500 border-opacity-30">
+            <svg class="w-4 h-4 text-orange-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+            <p class="text-xs text-orange-300 leading-relaxed">${ar
+                ? 'تحذير: CSS الخاطئ قد يكسر واجهة التطبيق بالكامل. إذا حدث ذلك، افتح هذه الشاشة مرة أخرى وامسح كل شيء. للتحكم الكامل، عدّل المشروع مباشرة على GitHub.'
+                : 'Warning: bad CSS can break the app completely. If that happens, open this screen again and clear all. For full control, edit the project directly on GitHub.'
             }</p>
         </div>
 
