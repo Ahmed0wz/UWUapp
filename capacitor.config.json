@@ -8,5 +8,8 @@
       "style": "DARK",
       "backgroundColor": "#0d0d0d"
     }
+  },
+  "server": {
+    "androidScheme": "http"
   }
 }
