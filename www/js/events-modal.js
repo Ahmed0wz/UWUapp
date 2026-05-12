@@ -81,8 +81,8 @@ function setMonthlyType(type) {
     // Update all sets of monthly type buttons
     const dayBtns = ['monthlyTypeDayBtn','customMonthlyTypeDayBtn'];
     const nthBtns = ['monthlyTypeNthBtn','customMonthlyTypeNthBtn'];
-    const activeStyle   = (btn) => { btn.classList.add('active'); };
-    const inactiveStyle = (btn) => { btn.classList.remove('active'); };
+    const activeStyle = (btn) => { btn.style.borderColor = '#3b82f6'; btn.style.background = 'rgba(59,130,246,0.12)'; btn.style.color = '#60a5fa'; };
+    const inactiveStyle = (btn) => { btn.style.borderColor = '#333'; btn.style.background = 'none'; btn.style.color = '#888'; };
 
     dayBtns.forEach(id => { const el = document.getElementById(id); if (el) { if (type === 'dayOfMonth') activeStyle(el); else inactiveStyle(el); } });
     nthBtns.forEach(id => { const el = document.getElementById(id); if (el) { if (type === 'nthWeekday') activeStyle(el); else inactiveStyle(el); } });
@@ -509,7 +509,9 @@ function openCustomRepeatSheet() {
     sheet.classList.remove('hidden');
     const content = document.getElementById('customRepeatSheetContent');
     if (content) {
-        content.classList.add('open');
+        content.style.transform = 'translateY(100%)';
+        content.style.transition = 'transform 0.3s ease-out';
+        requestAnimationFrame(() => { content.style.transform = 'translateY(0)'; });
     }
 }
 
@@ -518,7 +520,8 @@ function closeCustomRepeatSheet() {
     if (!sheet) return;
     const content = document.getElementById('customRepeatSheetContent');
     if (content) {
-        content.classList.remove('open');
+        content.style.transition = 'transform 0.25s ease-in';
+        content.style.transform = 'translateY(100%)';
         setTimeout(() => { sheet.classList.add('hidden'); }, 260);
     } else {
         sheet.classList.add('hidden');
@@ -569,10 +572,10 @@ function setRepeatEndType(type) {
         const el = document.getElementById(id);
         if (!el) return;
         if (key === type) {
-            el.classList.add('selected');
-            el.innerHTML = '<span class="repeat-radio-inner"></span>';
+            el.style.borderColor = '#3b82f6';
+            el.innerHTML = '<span style="width:13px;height:13px;border-radius:50%;background:#3b82f6;"></span>';
         } else {
-            el.classList.remove('selected');
+            el.style.borderColor = '#555';
             el.innerHTML = '';
         }
     });
@@ -581,14 +584,18 @@ function setRepeatEndType(type) {
 // Day circle toggle (Notion style — filled blue when active)
 function _setDayBtnActive(btn, active) {
     if (active) {
-        btn.classList.add('active');
+        btn.style.background = '#3b82f6';
+        btn.style.borderColor = '#3b82f6';
+        btn.style.color = '#fff';
     } else {
-        btn.classList.remove('active');
+        btn.style.background = 'transparent';
+        btn.style.borderColor = '#555';
+        btn.style.color = '#999';
     }
 }
 
 function _toggleDayBtn(btn) {
-    const isActive = btn.classList.contains('active');
+    const isActive = btn.style.background === 'rgb(59, 130, 246)';
     _setDayBtnActive(btn, !isActive);
 }
 
@@ -703,7 +710,7 @@ async function handleFormSubmit(e) {
     if (eventData.repeat === 'custom') {
         const selectedDays = [];
         document.querySelectorAll('.repeat-day-btn').forEach(btn => {
-            if (btn.classList.contains('active')) selectedDays.push(parseInt(btn.dataset.day));
+            if (btn.style.background === 'rgb(59, 130, 246)') selectedDays.push(parseInt(btn.dataset.day));
         });
         const repeatInterval = document.getElementById('repeatInterval');
         const repeatUnit = document.getElementById('repeatUnit');
@@ -859,6 +866,17 @@ function getRepeatDatesInWindow(baseEvent, windowStart, windowEnd) {
                     if (tmp.getDay() !== 0 && tmp.getDay() !== 6) wd++;
                 }
                 nextDate = new Date(tmp);
+                break;
+            }
+            case 'weekends': {
+                nextDate = new Date(baseDate);
+                let we = 0;
+                const tmp2 = new Date(baseDate);
+                while (we < occurrenceIndex) {
+                    tmp2.setDate(tmp2.getDate() + 1);
+                    if (tmp2.getDay() === 0 || tmp2.getDay() === 6) we++;
+                }
+                nextDate = new Date(tmp2);
                 break;
             }
             case 'custom': {
@@ -1090,6 +1108,15 @@ function isRepeatOccurrence(baseEvent, dateStr) {
                 if (d.getDay() !== 0 && d.getDay() !== 6) count++;
             }
             return dateToLocalString(d) === dateStr;
+        }
+        case 'weekends': {
+            if (target.getDay() !== 0 && target.getDay() !== 6) return false;
+            // Count weekend days from base to target
+            const dw = new Date(baseDate);
+            while (dw < target) {
+                dw.setDate(dw.getDate() + 1);
+            }
+            return dateToLocalString(dw) === dateStr;
         }
         case 'monthly': {
             if (config.monthlyType === 'nthWeekday' && config.nthWeek && config.nthWeekday != null) {
