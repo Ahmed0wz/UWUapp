@@ -1,5 +1,7 @@
 # UWU Calendar
 
+> **Vibe-coded.** This entire project was built with AI assistance. I'm not going to pretend otherwise or justify it — the result speaks for itself.
+
 A personal productivity calendar for Android with prayer times, an equation-challenge alarm system, journaling, task management, and a fully customizable theme engine.
 
 Built with Capacitor — vanilla JS front end, Java back end. No frameworks, no bundler.
@@ -185,9 +187,8 @@ See [CLAUDE.md](CLAUDE.md) for the full technical reference — architecture, da
 
 ## License
 
-MIT — see [LICENSE.txt](LICENSE.txt)
+MIT — see [LICENSE](LICENSE)
 
 ---
 
-*Built in Makkah, Saudi Arabia.*
-<!-- This project was vibe-coded with an AI assistant in a way that no one needs to know about. -->
+*Built in Makkah, Saudi Arabia. Vibe-coded with AI from start to finish — 18,000+ lines, one conversation.*
