@@ -334,11 +334,11 @@ function createEventElement(event, layout = {col:0, total:1}) {
     // Continuation events get a dashed top-border to signal they started the day before
     el.className = `event-card ${event.color}${event.isContinuation ? ' event-continuation' : ''}`;
     el.style.top = `${(startMinutes / 60) * 60}px`;
-    el.style.height = `${Math.max((duration / 60) * 60 - 2, 20)}px`;
+    el.style.height = `${Math.max((duration / 60) * 60 - 4, 24)}px`;
     if (layout.total > 1) {
         const pct = 100 / layout.total;
-        el.style.left  = `calc(${layout.col * pct}% + 2px)`;
-        el.style.width = `calc(${pct}% - 4px)`;
+        el.style.left  = `calc(${layout.col * pct}% + 3px)`;
+        el.style.width = `calc(${pct}% - 6px)`;
         el.style.right = 'auto';
     }
     el.draggable = true;
