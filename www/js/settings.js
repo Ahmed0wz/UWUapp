@@ -24,12 +24,11 @@ function openAccountSettings(e) {
 
     panel = document.createElement('div');
     panel.id = 'accountSettingsPanel';
-    panel.className = 'fixed theme-bg rounded-xl shadow-2xl border theme-border overflow-y-auto z-[200] w-72';
-    // Position above the button; clamp left so panel stays on screen
-    const panelW = 288; // w-72
+    panel.className = 'fixed theme-bg rounded-xl shadow-2xl border theme-border overflow-y-auto w-72';
+    const panelW = 288;
     const safeLeft = Math.min(rect.left, window.innerWidth - panelW - 8);
     const bottomFromViewport = window.innerHeight - rect.top + 8;
-    panel.style.cssText = `bottom: ${bottomFromViewport}px; left: ${Math.max(8, safeLeft)}px; max-height: calc(${rect.top}px - 16px);`;
+    panel.style.cssText = `bottom: ${bottomFromViewport}px; left: ${Math.max(8, safeLeft)}px; max-height: calc(${rect.top}px - 16px); z-index: 300;`;
     panel.innerHTML = `
         <div class="p-3 border-b theme-border">
             <div class="text-xs font-semibold theme-text-secondary uppercase tracking-wider mb-2">${t('accounts')}</div>

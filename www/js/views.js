@@ -311,12 +311,27 @@ async function renderPrayerTimesInColumn(dayColumn, dateStr) {
 
         const marker = document.createElement('div');
         marker.className = 'prayer-time-marker';
+        marker.style.position = 'absolute';
+        marker.style.left = '0';
+        marker.style.right = '0';
         marker.style.top = `${topPx}px`;
+        marker.style.height = '1px';
         marker.style.background = prayerColors[name];
+        marker.style.opacity = '0.7';
+        marker.style.pointerEvents = 'none';
+        marker.style.zIndex = '25';
 
         const label = document.createElement('div');
         label.className = 'prayer-time-label';
+        label.style.position = 'absolute';
+        label.style.left = '2px';
+        label.style.top = '-9px';
+        label.style.fontSize = '9px';
+        label.style.fontWeight = '600';
         label.style.color = prayerColors[name];
+        label.style.whiteSpace = 'nowrap';
+        label.style.pointerEvents = 'none';
+        label.style.zIndex = '25';
         const displayName = (name === 'Dhuhr' && new Date(dateStr + 'T12:00:00').getDay() === 5) ? t('jumuah') : t(name);
         label.textContent = `${displayName} ${timeStr}`;
         marker.appendChild(label);
@@ -326,12 +341,12 @@ async function renderPrayerTimesInColumn(dayColumn, dateStr) {
 
 function handleDragOver(e) {
     e.preventDefault();
-    e.currentTarget.classList.add('drag-over');
+    e.currentTarget.style.backgroundColor = state.isDarkMode ? '#333' : '#f3f4f6';
 }
-function handleDragLeave(e) { e.currentTarget.classList.remove('drag-over'); }
+function handleDragLeave(e) { e.currentTarget.style.backgroundColor = ''; }
 function handleDrop(e, dateStr, hour) {
     e.preventDefault();
-    e.currentTarget.classList.remove('drag-over');
+    e.currentTarget.style.backgroundColor = '';
     if (state.draggedEvent) {
         const duration = getDuration(state.draggedEvent.startTime, state.draggedEvent.endTime);
         const [, oldMin] = state.draggedEvent.startTime.split(':').map(Number);
@@ -352,8 +367,7 @@ function updateDayTimeIndicator() {
     const topPx = (minutes / 60) * 60;
     const line = document.createElement('div');
     line.className = 'current-time-line';
-    line.className = 'current-time-line';
-    line.style.top = `${topPx}px`;
+    line.style.cssText = `top:${topPx}px; position:absolute; left:0; right:0; z-index:10;`;
     grid.appendChild(line);
 }
 
@@ -651,12 +665,12 @@ function renderDayTimeline() {
     // Wrap hour grid + events in a single relative container so absolute positioning works correctly
     const hourGrid = document.createElement('div');
     hourGrid.id = 'dayHourGrid';
-    hourGrid.className = 'hour-grid';
+    hourGrid.style.cssText = 'position:relative; flex:1;';
 
     for (let hour = 0; hour < 24; hour++) {
         const hourRow = document.createElement('div');
         hourRow.className = 'hour-row border-b theme-border relative';
-        // height set by .hour-row in styles.css
+        hourRow.style.height = '60px';
         hourRow.dataset.hour = hour;
         const timeLabel = document.createElement('div');
         timeLabel.className = 'absolute left-2 top-1 text-xs theme-text-secondary';
